@@ -19,16 +19,17 @@ import { CorpBanner } from './ui/CorpBanner';
 import { CrtOverlay, crtBurst } from './ui/CrtOverlay';
 import { GraffitiWall } from './ui/GraffitiWall';
 import { Term } from './ui/Term';
-import { AnimatedNumber, IssueList, formatNuyen } from './ui/primitives';
+import { AnimatedNumber, formatNuyen } from './ui/primitives';
+import { StepRequirements } from './steps/StepRequirements';
 
 const FX_STORAGE_KEY = 'sr5-fx';
 const TICKER_TEXT = ' /// VIGIE A RETAGUARDA /// ATIRE CERTO /// CONSERVE MUNIÇÃO /// NUNCA FAÇA ACORDOS COM UM DRAGÃO /// AS DEZ MEGAS ESTÃO OLHANDO';
 
 function readFxPreference() {
   try {
-    return localStorage.getItem(FX_STORAGE_KEY) !== 'off';
+    return localStorage.getItem(FX_STORAGE_KEY) === 'on';
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -63,7 +64,7 @@ export function App() {
   };
 
   const index = STEP_IDS.indexOf(step);
-  const stepIssues = issues.filter((issue) => issue.step === step);
+  const stepErrors = issues.filter((issue) => issue.step === step && issue.severity === 'error').length;
 
   const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -165,16 +166,13 @@ export function App() {
                       <span className="mr-1 font-tag text-3xl text-ink">{index + 1}.</span> {STEP_TITLES[step]}
                     </h2>
                     <CorpBanner corp={stepCorp(character, step)} label="Corte Corporativa" />
+                    <StepRequirements step={step} />
                     {renderStep()}
                   </motion.div>
                 </AnimatePresence>
-                {step !== 'final' && (
-                  <div className="mt-4 border border-line bg-panel/70 p-3">
-                    <IssueList issues={stepIssues} />
-                  </div>
-                )}
-                <div className="mt-4 flex justify-between">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <button type="button" className="btn" disabled={index === 0} onClick={() => goTo(STEP_IDS[index - 1])}>◂ Anterior</button>
+                  {stepErrors > 0 && <span className="font-mono text-sm text-alert">{stepErrors} pendência(s) nos requisitos desta etapa</span>}
                   <button type="button" className="btn btn-primary" disabled={index === STEP_IDS.length - 1} onClick={() => goTo(STEP_IDS[index + 1])}>Próxima ▸</button>
                 </div>
               </div>

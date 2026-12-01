@@ -2,6 +2,8 @@
 
 Criador de personagem para Shadowrun 5ª Edição, sem backend. O personagem é um JSON que pode ser exportado e importado, e o rascunho fica salvo no navegador.
 
+Site publicado: https://jardelbrando.github.io/shadowrun-character-builder/
+
 ## Como rodar
 
 Requer Node.js LTS.
@@ -20,26 +22,44 @@ npm run build
 
 O build gera em `dist/` um site estático, que pode ser publicado em qualquer hospedagem de arquivos.
 
+## Publicação
+
+Cada `git push` na branch `master` dispara `.github/workflows/deploy.yml`. O GitHub instala as dependências, roda os testes e o build e publica `dist/` no GitHub Pages. Se um teste falhar, o site continua na versão anterior. O andamento aparece na aba **Actions** do repositório.
+
+## Como usar
+
+- **Etapas:** as nove etapas seguem a ordem do livro, e é possível pular entre elas.
+- **Requisitos:** cada etapa começa com a lista do que precisa ser cumprido para avançar. Um requisito pendente mostra a mensagem de erro logo abaixo, mas a navegação nunca é bloqueada.
+- **Explicações:** termos sublinhados abrem um cartão explicativo ao passar o mouse.
+- **Catálogo:** na Etapa 6, equipamentos e ampliações vêm do livro, com descrição, Nível, classe e modificações.
+- **Estática:** o efeito de tela antiga vem desligado. O botão **Estática** no topo liga e desliga, e a escolha fica salva no navegador.
+- **Ficha:** **Ver ficha** monta a ficha final, que também pode ser impressa.
+
 ## Stack
 
-React, TypeScript e Vite · Zustand (estado) · Zod (validação do JSON) · Motion (animações) · Tailwind CSS (tema) · Radix UI (selects e diálogos) · Vitest (testes).
+React, TypeScript e Vite · Zustand (estado) · Zod (validação do JSON) · Motion (animações) · Tailwind CSS (tema) · Radix UI (selects, diálogos e cartões explicativos) · Vitest (testes).
 
 ## Estrutura
 
 | Pasta | Conteúdo |
 |---|---|
 | `src/data/` | Regras do livro em JSON: prioridades, meta-tipos, perícias, qualidades, feitiços, formas complexas, poderes, programas, tradições e estilos de vida |
+| `src/data/catalog.json` | 454 itens do livro: armas, acessórios, armaduras, eletrônicos, ferramentas, veículos, ciber-itens e biônicos. É carregado só ao abrir a etapa de Recursos |
+| `src/data/glossary.json` | Textos dos cartões explicativos |
 | `src/schema/` | Formato do personagem e importação/exportação |
 | `src/engine/derive.ts` | Cálculos: pontos, Carma, neoienes, Essência, limites, Iniciativa e monitores |
-| `src/engine/validate.ts` | Regras de criação, com pendências agrupadas por etapa |
-| `src/engine/book-examples.test.ts` | Testes com os exemplos do livro (Jefferson, Beto e Clara) |
-| `src/data/catalog.json` | 454 itens do livro: armas, acessórios, armaduras, eletrônicos, ferramentas, veículos, ciber-itens e biônicos. É carregado só ao abrir a etapa de Recursos |
+| `src/engine/validate.ts` | Regras de criação. Cada pendência indica a etapa e o requisito a que pertence |
+| `src/engine/requirements.ts` | Lista de requisitos de cada etapa, mostrada no topo |
 | `src/engine/catalog.ts` | Monta o item escolhido: Nível, classe, Capacidade e modificações |
 | `src/engine/megacorp.ts` | Escolhe a megacorp de cada etapa e a que vigia o personagem, com dados em `src/data/megacorps.json` |
+| `src/engine/book-examples.test.ts` | Testes com os exemplos do livro (Jefferson, Beto e Clara), o catálogo e os requisitos |
 | `src/steps/` | As nove etapas do livro |
 | `src/sheet/` | Ficha final, também usada na impressão |
+| `src/ui/` | Componentes visuais, cartões explicativos e efeitos |
 
 O JSON exportado guarda só as escolhas do jogador. Valores derivados são sempre recalculados, então nunca ficam inconsistentes com os dados. Ao mudar o formato, suba `SCHEMA_VERSION` em `src/schema/character.ts` e trate a migração em `src/schema/io.ts`.
+
+Para criar uma regra nova, adicione a pendência em `validate.ts` com um `rule` e cadastre esse requisito em `requirements.ts`. Um teste falha se uma pendência não tiver requisito na própria etapa.
 
 ## Onde o PDF se contradiz
 
@@ -54,6 +74,8 @@ O texto do PDF tem inconsistências. Estas foram as decisões tomadas:
 | Custo extra de anões e trolls | A tabela fala em Estilo de Vida; o exemplo de Beto e a lista de verificação citam também equipamentos | Só Estilo de Vida |
 | Sprites | O exemplo cita "Sprite Excelente", que não existe na lista | Usa os cinco tipos da lista |
 | Carma de Beto no exemplo | 15 em um trecho, 16 em outro | Sem efeito no cálculo |
+| Itens proibidos | As tabelas usam tanto F quanto P | Tratados como P (Proibido) |
+| Custo do auto-arrombador | A linha da tabela sai cortada | 500¥ por Nível, conforme o exemplo de Clara |
 
 Interpretação própria, porque o livro não é explícito: nos níveis Rua e Principal, "máximo de 26/70 de Carma" virou um limite de 13/35 para qualidades positivas e para negativas, como os 25 do nível padrão.
 
@@ -69,4 +91,4 @@ Confira no livro: os resumos de **Vitalidade** e **Arrasado** apontam para a des
 
 ## Direitos autorais
 
-Shadowrun é marca de seus detentores. Este projeto guarda nomes e valores mecânicos para uso pessoal. Antes de publicar, confira a política de fãs da detentora.
+Shadowrun é marca de seus detentores. Este projeto guarda nomes e valores mecânicos para uso pessoal. Os resumos e as descrições são texto próprio. Antes de publicar, confira a política de fãs da detentora.

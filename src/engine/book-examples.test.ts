@@ -7,6 +7,8 @@ import { buildGearItem, capacityUsed, rebuildGearItem, removeGearItem, weaponDam
 import { CORE_ATTRIBUTES, glossary, skillGroups, skills } from '../data';
 import { derive, karmaCost, skillRating } from './derive';
 import { stepCorp, watcherCorp } from './megacorp';
+import { requirementRules, stepRequirements } from './requirements';
+import { STEP_IDS } from './validate';
 import { validate } from './validate';
 
 type Points = Partial<Record<keyof Character['attributes'], number>>;
@@ -379,5 +381,54 @@ describe('catálogo', () => {
   it('calcula dano com Força', () => {
     expect(weaponDamage('(FOR + 3)F', 5)).toBe('8F');
     expect(weaponDamage('8F', 5)).toBe('8F');
+  });
+});
+
+describe('requisitos por etapa', () => {
+  // Personagem cheio de problemas, para disparar o maior número de pendências.
+  const messy = () => {
+    const c = jefferson();
+    c.priorities.skills = 'A';
+    c.metatype = 'troll';
+    c.attributes.body.points = 20;
+    c.awakening.type = 'mage';
+    c.spells = ['bola-de-fogo'];
+    c.complexForms = ['editor'];
+    c.adeptPowers = [{ id: 'cura-rapida', rating: 1, choice: '' }];
+    c.languages = [];
+    c.knowledge = [{ id: 'k', name: '', category: 'street', points: 9, karmaRanks: 0, specialization: '', specBy: 'points' }];
+    c.contacts = [{ id: 'x', name: '', role: '', connection: 6, loyalty: 6 }];
+    c.karmaToNuyen = 40;
+    c.qualities.push({ id: 'atributo-excepcional', rating: 1, option: '', note: '', attribute: '', limits: { physical: 0, mental: 0, social: 0 } });
+    c.gear = [gearItemSchema.parse({ id: 'g', name: '', availability: 30, deviceRating: 9, essence: 7, attributeBonuses: { body: 6 } })];
+    return c;
+  };
+
+  it('toda pendência pertence a um requisito listado na própria etapa', () => {
+    for (const c of [newCharacter(), jefferson(), beto(), clara(), messy()]) {
+      for (const issue of validate(c, derive(c))) {
+        expect(requirementRules(issue.step), `${issue.step}: ${issue.message}`).toContain(issue.rule);
+      }
+    }
+  });
+
+  it('requisitos aparecem mesmo sem pendência, já marcados como cumpridos', () => {
+    const c = jefferson();
+    const list = stepRequirements('priorities', c, derive(c), validate(c, derive(c)));
+    expect(list.map((item) => item.status)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
+    expect(list[2].label).toBe('Gastar exatamente os 16 pontos de atributo');
+  });
+
+  it('um requisito pendente traz a mensagem de erro', () => {
+    const c = newCharacter();
+    const d = derive(c);
+    const priority = stepRequirements('priorities', c, d, validate(c, d)).find((item) => item.rule === 'priority-all');
+    expect(priority).toMatchObject({ status: 'error', messages: ['Escolha uma prioridade para cada coluna.'] });
+  });
+
+  it('cada etapa tem requisitos para mostrar', () => {
+    const c = clara();
+    const d = derive(c);
+    for (const step of STEP_IDS) expect(stepRequirements(step, c, d, validate(c, d)).length).toBeGreaterThan(0);
   });
 });

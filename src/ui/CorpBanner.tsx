@@ -33,7 +33,7 @@ export function CorpBanner({ corp, label }: { corp: Megacorp; label: string }) {
           <p className="text-sm text-mute">{corp.focus}</p>
         </div>
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[16rem] flex-1">
         {corp.slogan && <p className="corp-slogan">“{corp.slogan}”</p>}
         <p className="text-sm">{corp.line}</p>
       </div>
