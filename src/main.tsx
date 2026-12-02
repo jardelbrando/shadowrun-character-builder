@@ -8,6 +8,7 @@ import '@fontsource/share-tech-mono/400.css';
 import '@fontsource/rubik-spray-paint/400.css';
 import '@fontsource/sedgwick-ave-display/400.css';
 import './index.css';
+import './i18n/data';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(

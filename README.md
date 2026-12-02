@@ -1,6 +1,6 @@
 # Shadowrun 5 · Criador de Ficha
 
-Criador de personagem para Shadowrun 5ª Edição, sem backend. O personagem é um JSON que pode ser exportado e importado, e o rascunho fica salvo no navegador.
+Criador de personagem para Shadowrun 5ª Edição, sem backend, em português do Brasil e em inglês. O personagem é um JSON que pode ser exportado e importado, e o rascunho fica salvo no navegador.
 
 Site publicado: https://jardelbrando.github.io/shadowrun-character-builder/
 
@@ -32,6 +32,7 @@ Cada `git push` na branch `master` dispara `.github/workflows/deploy.yml`. O Git
 - **Requisitos:** cada etapa começa com a lista do que precisa ser cumprido para avançar. Um requisito pendente mostra a mensagem de erro logo abaixo, mas a navegação nunca é bloqueada.
 - **Explicações:** termos sublinhados abrem um cartão explicativo ao passar o mouse.
 - **Catálogo:** na Etapa 6, equipamentos e ampliações vêm do livro, com descrição, Nível, classe e modificações.
+- **Idioma:** os botões **PT** e **EN** no topo trocam a interface, as regras, o glossário e o catálogo. A escolha fica salva no navegador; na primeira visita vale o idioma do navegador.
 - **Estática:** o efeito de tela antiga vem desligado. O botão **Estática** no topo liga e desliga, e a escolha fica salva no navegador.
 - **Ficha:** **Ver ficha** monta a ficha final, que também pode ser impressa.
 
@@ -46,6 +47,8 @@ React, TypeScript e Vite · Zustand (estado) · Zod (validação do JSON) · Mot
 | `src/data/` | Regras do livro em JSON: prioridades, meta-tipos, perícias, qualidades, feitiços, formas complexas, poderes, programas, tradições e estilos de vida |
 | `src/data/catalog.json` | 454 itens do livro: armas, acessórios, armaduras, eletrônicos, ferramentas, veículos, ciber-itens e biônicos. É carregado só ao abrir a etapa de Recursos |
 | `src/data/glossary.json` | Textos dos cartões explicativos |
+| `src/data/en/` | Tradução para o inglês: nomes do livro (`names.json`), glossário, catálogo e megacorps, com os termos da edição em inglês |
+| `src/i18n/` | Idioma atual (`lang.ts`, com o atalho `L(pt, en)`), troca dos dados do livro (`data.ts`) e nomes e códigos do catálogo (`catalog.ts`) |
 | `src/schema/` | Formato do personagem e importação/exportação |
 | `src/engine/derive.ts` | Cálculos: pontos, Carma, neoienes, Essência, limites, Iniciativa e monitores |
 | `src/engine/validate.ts` | Regras de criação. Cada pendência indica a etapa e o requisito a que pertence |
@@ -53,11 +56,14 @@ React, TypeScript e Vite · Zustand (estado) · Zod (validação do JSON) · Mot
 | `src/engine/catalog.ts` | Monta o item escolhido: Nível, classe, Capacidade e modificações |
 | `src/engine/megacorp.ts` | Escolhe a megacorp de cada etapa e a que vigia o personagem, com dados em `src/data/megacorps.json` |
 | `src/engine/book-examples.test.ts` | Testes com os exemplos do livro (Jefferson, Beto e Clara), o catálogo e os requisitos |
+| `src/i18n/i18n.test.ts` | Testes de cobertura e troca de idioma |
 | `src/steps/` | As nove etapas do livro |
 | `src/sheet/` | Ficha final, também usada na impressão |
 | `src/ui/` | Componentes visuais, cartões explicativos e efeitos |
 
 O JSON exportado guarda só as escolhas do jogador. Valores derivados são sempre recalculados, então nunca ficam inconsistentes com os dados. Ao mudar o formato, suba `SCHEMA_VERSION` em `src/schema/character.ts` e trate a migração em `src/schema/io.ts`.
+
+A ficha salva continua em português (ids, tipos de espírito, opções de qualidade e itens do catálogo); só a tela muda de idioma. Assim um JSON exportado em um idioma abre igual no outro. Itens do catálogo aparecem pelo nome traduzido; itens personalizados mantêm o nome digitado. Para um texto novo na interface, use `L('português', 'English')`; para um dado novo do livro, inclua a tradução em `src/data/en/`. Um teste falha se faltar tradução de perícia, feitiço, qualidade, verbete do glossário ou item do catálogo.
 
 Para criar uma regra nova, adicione a pendência em `validate.ts` com um `rule` e cadastre esse requisito em `requirements.ts`. Um teste falha se uma pendência não tiver requisito na própria etapa.
 

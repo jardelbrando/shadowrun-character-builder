@@ -1,3 +1,4 @@
+import { L } from '../i18n/lang';
 import {
   CORE_ATTRIBUTES,
   byId,
@@ -257,21 +258,21 @@ export function derive(c: Character) {
   const contactKarma = Math.max(0, contactSpent - contactPool);
 
   const karmaLines = [
-    { label: 'Qualidades positivas', value: -positiveKarma },
-    { label: 'Qualidades negativas', value: negativeKarma },
-    { label: 'Atributos', value: -attributeKarma },
-    { label: 'Atributos especiais', value: -specialKarma },
-    { label: 'Perícias Ativas', value: -skillKarma },
-    { label: 'Grupos de perícias', value: -groupKarma },
-    { label: 'Conhecimento e Idiomas', value: -knowledgeKarma },
-    { label: 'Feitiços e fórmulas', value: -spellKarma },
-    { label: 'Formas complexas', value: -complexFormKarma },
-    { label: 'Pontos de Poder', value: -powerPointKarma },
-    { label: 'Espíritos vinculados', value: -spiritKarma },
-    { label: 'Sprites registrados', value: -spriteKarma },
-    { label: 'Vínculo de focos', value: -focusKarma },
-    { label: 'Contatos excedentes', value: -contactKarma },
-    { label: 'Conversão em neoienes', value: -c.karmaToNuyen },
+    { label: L('Qualidades positivas', 'Positive qualities'), value: -positiveKarma },
+    { label: L('Qualidades negativas', 'Negative qualities'), value: negativeKarma },
+    { label: L('Atributos', 'Attributes'), value: -attributeKarma },
+    { label: L('Atributos especiais', 'Special attributes'), value: -specialKarma },
+    { label: L('Perícias Ativas', 'Active skills'), value: -skillKarma },
+    { label: L('Grupos de perícias', 'Skill groups'), value: -groupKarma },
+    { label: L('Conhecimento e Idiomas', 'Knowledge and languages'), value: -knowledgeKarma },
+    { label: L('Feitiços e fórmulas', 'Spells and formulae'), value: -spellKarma },
+    { label: L('Formas complexas', 'Complex forms'), value: -complexFormKarma },
+    { label: L('Pontos de Poder', 'Power Points'), value: -powerPointKarma },
+    { label: L('Espíritos vinculados', 'Bound spirits'), value: -spiritKarma },
+    { label: L('Sprites registrados', 'Registered sprites'), value: -spriteKarma },
+    { label: L('Vínculo de focos', 'Focus bonding'), value: -focusKarma },
+    { label: L('Contatos excedentes', 'Extra contacts'), value: -contactKarma },
+    { label: L('Conversão em neoienes', 'Nuyen conversion'), value: -c.karmaToNuyen },
   ];
   const karmaRemaining = karmaLines.reduce((sum, line) => sum + line.value, level.karma);
 

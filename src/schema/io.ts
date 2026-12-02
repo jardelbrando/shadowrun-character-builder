@@ -1,3 +1,4 @@
+import { L } from '../i18n/lang';
 import { characterSchema, type Character } from './character';
 
 export type ImportResult = { ok: true; character: Character } | { ok: false; errors: string[] };
@@ -7,13 +8,13 @@ export function parseCharacter(text: string): ImportResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, errors: ['O arquivo não é um JSON válido.'] };
+    return { ok: false, errors: [L('O arquivo não é um JSON válido.', 'The file is not valid JSON.')] };
   }
   const result = characterSchema.safeParse(raw);
   if (result.success) return { ok: true, character: result.data };
   return {
     ok: false,
-    errors: result.error.issues.map((issue) => `${issue.path.join('.') || 'raiz'}: ${issue.message}`),
+    errors: result.error.issues.map((issue) => `${issue.path.join('.') || L('raiz', 'root')}: ${issue.message}`),
   };
 }
 

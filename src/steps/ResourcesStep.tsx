@@ -6,34 +6,38 @@ import { Choice, Field, NumberField, Panel, Stepper, formatNuyen } from '../ui/p
 import { AugmentationSummary } from './AugmentationSummary';
 import { CatalogBrowser, type CatalogTab } from './CatalogBrowser';
 import { OwnedGear } from './OwnedGear';
+import { L } from '../i18n/lang';
 
-const GEAR_TABS: CatalogTab[] = [
-  { id: 'weapons', label: 'Armas' },
-  { id: 'accessories', label: 'Acessórios' },
-  { id: 'ammo', label: 'Munição e explosivos' },
-  { id: 'armor', label: 'Armaduras' },
-  { id: 'electronics', label: 'Eletrônicos' },
-  { id: 'tools', label: 'Ferramentas' },
-  { id: 'magic', label: 'Magia' },
-  { id: 'vehicles', label: 'Veículos' },
+const gearTabs = (): CatalogTab[] => [
+  { id: 'weapons', label: L('Armas', 'Weapons') },
+  { id: 'accessories', label: L('Acessórios', 'Accessories') },
+  { id: 'ammo', label: L('Munição e explosivos', 'Ammo and explosives') },
+  { id: 'armor', label: L('Armaduras', 'Armor') },
+  { id: 'electronics', label: L('Eletrônicos', 'Electronics') },
+  { id: 'tools', label: L('Ferramentas', 'Tools') },
+  { id: 'magic', label: L('Magia', 'Magic') },
+  { id: 'vehicles', label: L('Veículos', 'Vehicles') },
 ];
 
-const AUGMENTATION_TABS: CatalogTab[] = [
-  { id: 'cyber', label: 'Ciber-itens' },
-  { id: 'bio', label: 'Biônicos' },
+const augmentationTabs = (): CatalogTab[] => [
+  { id: 'cyber', label: L('Ciber-itens', 'Cyberware') },
+  { id: 'bio', label: L('Biônicos', 'Bioware') },
 ];
 
-const SECTIONS = [
-  { id: 'gear', label: 'Equipamentos' },
-  { id: 'augmentations', label: 'Ampliações' },
-  { id: 'lifestyle', label: 'Estilo de vida' },
-  { id: 'programs', label: 'Programas' },
-] as const;
+const sections = () =>
+  [
+    { id: 'gear', label: L('Equipamentos', 'Gear') },
+    { id: 'augmentations', label: L('Ampliações', 'Augmentations') },
+    { id: 'lifestyle', label: L('Estilo de vida', 'Lifestyle') },
+    { id: 'programs', label: L('Programas', 'Programs') },
+  ] as const;
+
+type SectionId = ReturnType<typeof sections>[number]['id'];
 
 export function ResourcesStep() {
   const { character, edit, derived } = useCharacter();
   const { level, nuyen } = derived;
-  const [section, setSection] = useState<(typeof SECTIONS)[number]['id']>('gear');
+  const [section, setSection] = useState<SectionId>('gear');
   const [targetId, setTargetId] = useState('');
   const target = character.gear.find((item) => item.id === targetId);
 
@@ -49,36 +53,36 @@ export function ResourcesStep() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const changeSection = (id: (typeof SECTIONS)[number]['id']) => {
+  const changeSection = (id: SectionId) => {
     setSection(id);
     setTargetId('');
   };
 
   return (
     <div className="space-y-4">
-      <Panel title="Fundos" term="stat:nuyen">
+      <Panel title={L('Fundos', 'Funds')} term="stat:nuyen">
         <div className="grid gap-4 sm:grid-cols-4">
           <div>
-            <div className="label">Disponível</div>
+            <div className="label">{L('Disponível', 'Available')}</div>
             <div className="font-mono text-lg">{formatNuyen(nuyen.total)}</div>
           </div>
           <div>
-            <div className="label">Gasto</div>
+            <div className="label">{L('Gasto', 'Spent')}</div>
             <div className="font-mono text-lg">{formatNuyen(nuyen.spent)}</div>
           </div>
           <div>
-            <div className="label">Restante</div>
+            <div className="label">{L('Restante', 'Remaining')}</div>
             <div className={`font-mono text-lg ${nuyen.remaining < 0 ? 'text-alert' : 'text-acid'}`}>{formatNuyen(nuyen.remaining)}</div>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="label">Carma em neoienes (2.000¥ cada)</span>
-            <Stepper label="Carma convertido" value={character.karmaToNuyen} max={level.maxKarmaToNuyen} onChange={(value) => edit((c) => void (c.karmaToNuyen = value))} />
+            <span className="label">{L('Carma em neoienes (2.000¥ cada)', 'Karma to nuyen (2,000¥ each)')}</span>
+            <Stepper label={L('Carma convertido', 'Karma converted')} value={character.karmaToNuyen} max={level.maxKarmaToNuyen} onChange={(value) => edit((c) => void (c.karmaToNuyen = value))} />
           </div>
         </div>
       </Panel>
 
-      <div className="grid gap-2 sm:grid-cols-4" role="group" aria-label="Seções de recursos">
-        {SECTIONS.map(({ id, label }) => (
+      <div className="grid gap-2 sm:grid-cols-4" role="group" aria-label={L('Seções de recursos', 'Resource sections')}>
+        {sections().map(({ id, label }) => (
           <Choice key={id} selected={section === id} onClick={() => changeSection(id)}>
             <span className="font-display text-xs font-bold uppercase">{label}</span>
           </Choice>
@@ -87,12 +91,12 @@ export function ResourcesStep() {
 
       {section === 'gear' && (
         <>
-          <CatalogBrowser key="gear" tabs={GEAR_TABS} target={target} onCancelTarget={() => setTargetId('')} />
+          <CatalogBrowser key="gear" tabs={gearTabs()} target={target} onCancelTarget={() => setTargetId('')} />
           <OwnedGear
-            title="Comprados"
+            title={L('Comprados', 'Purchased')}
             augmented={false}
             onInstall={install}
-            aside={<button type="button" className="btn" onClick={() => edit((c) => void c.gear.push(gearItemSchema.parse({ id: newId() })))}>+ Item personalizado</button>}
+            aside={<button type="button" className="btn" onClick={() => edit((c) => void c.gear.push(gearItemSchema.parse({ id: newId() })))}>+ {L('Item personalizado', 'Custom item')}</button>}
           />
         </>
       )}
@@ -100,29 +104,29 @@ export function ResourcesStep() {
       {section === 'augmentations' && (
         <>
           <AugmentationSummary />
-          <CatalogBrowser key="augmentations" tabs={AUGMENTATION_TABS} target={target} onCancelTarget={() => setTargetId('')} />
-          <OwnedGear title="Ampliações instaladas" augmented onInstall={install} />
+          <CatalogBrowser key="augmentations" tabs={augmentationTabs()} target={target} onCancelTarget={() => setTargetId('')} />
+          <OwnedGear title={L('Ampliações instaladas', 'Installed augmentations')} augmented onInstall={install} />
         </>
       )}
 
       {section === 'lifestyle' && (
-        <Panel title="Estilo de vida" term="gear:lifestyle">
+        <Panel title={L('Estilo de vida', 'Lifestyle')} term="gear:lifestyle">
           <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {lifestyles.map((lifestyle) => (
               <Choice key={lifestyle.id} selected={character.lifestyle.id === lifestyle.id} onClick={() => edit((c) => void (c.lifestyle.id = lifestyle.id))}>
                 <div className="font-display text-xs font-bold">{lifestyle.name}</div>
-                <div className="font-mono text-xs text-mute">{lifestyle.cost ? `${formatNuyen(lifestyle.cost)}/mês` : 'Grátis'}</div>
+                <div className="font-mono text-xs text-mute">{lifestyle.cost ? `${formatNuyen(lifestyle.cost)}/${L('mês', 'month')}` : L('Grátis', 'Free')}</div>
               </Choice>
             ))}
           </div>
           <div className="mt-3 flex flex-wrap items-end gap-4">
-            <Field label="Meses">
-              <Stepper label="Meses" value={character.lifestyle.months} min={1} onChange={(value) => edit((c) => void (c.lifestyle.months = value))} />
+            <Field label={L('Meses', 'Months')}>
+              <Stepper label={L('Meses', 'Months')} value={character.lifestyle.months} min={1} onChange={(value) => edit((c) => void (c.lifestyle.months = value))} />
             </Field>
             <NumberField className="w-32" label={`${nuyen.lifestyle.dice}D6`} value={character.lifestyle.startingRoll} onChange={(value) => edit((c) => void (c.lifestyle.startingRoll = value))} />
-            <button type="button" className="btn btn-primary" onClick={rollDice}>Rolar</button>
+            <button type="button" className="btn btn-primary" onClick={rollDice}>{L('Rolar', 'Roll')}</button>
             <div className="ml-auto text-right">
-              <div className="label">Neoienes iniciais</div>
+              <div className="label">{L('Neoienes iniciais', 'Starting nuyen')}</div>
               <div className="font-mono text-lg text-accent">
                 {formatNuyen(nuyen.starting)} <span className="text-xs text-mute">({nuyen.lifestyle.dice}D6 x {nuyen.lifestyle.multiplier} + {formatNuyen(nuyen.carried)})</span>
               </div>
@@ -132,7 +136,7 @@ export function ResourcesStep() {
       )}
 
       {section === 'programs' && (
-        <Panel title="Programas" term="gear:programs" aside={<span className="font-mono text-sm text-mute">{formatNuyen(nuyen.programCost)}</span>}>
+        <Panel title={L('Programas', 'Programs')} term="gear:programs" aside={<span className="font-mono text-sm text-mute">{formatNuyen(nuyen.programCost)}</span>}>
           <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
             {programs.map((program) => {
               const selected = character.programs.includes(program.id);
@@ -140,7 +144,7 @@ export function ResourcesStep() {
                 <li key={program.id}>
                   <button type="button" aria-pressed={selected} className={`flex w-full cursor-pointer justify-between gap-2 border px-2 py-1 text-left ${selected ? 'border-accent bg-accent/10' : 'border-line hover:border-mute'}`} onClick={() => edit((c) => void (c.programs = selected ? c.programs.filter((id) => id !== program.id) : [...c.programs, program.id]))}>
                     <span>{program.name}</span>
-                    <span className="font-mono text-xs text-mute">{program.kind === 'hacking' ? 'Hackear' : 'Comum'} · {program.cost}¥</span>
+                    <span className="font-mono text-xs text-mute">{program.kind === 'hacking' ? L('Hackear', 'Hacking') : L('Comum', 'Common')} · {program.cost}¥</span>
                   </button>
                 </li>
               );

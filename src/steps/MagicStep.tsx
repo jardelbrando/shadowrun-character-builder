@@ -20,6 +20,7 @@ import { setAwakeningType } from '../engine/actions';
 import { adeptPowerCost, isAdept, isCaster, isTechnomancer } from '../engine/derive';
 import { newId, useCharacter } from '../store';
 import { FreeSkillPicker } from './FreeSkillPicker';
+import { L } from '../i18n/lang';
 import { Choice, Empty, Field, Meter, Panel, Select, Stepper, TextField } from '../ui/primitives';
 
 export function MagicStep() {
@@ -33,8 +34,8 @@ export function MagicStep() {
 
   return (
     <div className="space-y-4">
-      {!level && <Panel><Empty>Escolha a prioridade de Magia ou Ressonância na etapa anterior.</Empty></Panel>}
-      <Panel title="Caminho">
+      {!level && <Panel><Empty>{L('Escolha a prioridade de Magia ou Ressonância na etapa anterior.', 'Choose the Magic or Resonance priority in the previous step.')}</Empty></Panel>}
+      <Panel title={L('Caminho', 'Path')}>
         <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {AWAKENING_TYPES.map((type) => {
             const available = type === 'none' || row[type] !== undefined;
@@ -42,7 +43,7 @@ export function MagicStep() {
             return (
               <Choice key={type} selected={character.awakening.type === type} disabled={!available} onClick={() => edit((c) => setAwakeningType(c, type))}>
                 <div className="font-display text-xs font-bold"><Term id={`awakening:${type}`} plain>{AWAKENING_NAMES[type]}</Term></div>
-                {grant && <div className="font-mono text-xs text-mute">{grant.magic ? `Magia ${grant.magic}` : `Ressonância ${grant.resonance}`}</div>}
+                {grant && <div className="font-mono text-xs text-mute">{grant.magic ? `${ATTRIBUTE_NAMES.magic} ${grant.magic}` : `${ATTRIBUTE_NAMES.resonance} ${grant.resonance}`}</div>}
               </Choice>
             );
           })}
@@ -52,7 +53,7 @@ export function MagicStep() {
       <FreeSkillPicker />
 
       {character.awakening.type === 'aspected' && (
-        <Panel title={`Grupo de perícias${option?.skillGroup ? ` em nível ${option.skillGroup.rating}` : ''}`}>
+        <Panel title={L(`Grupo de perícias${option?.skillGroup ? ` em nível ${option.skillGroup.rating}` : ''}`, `Skill group${option?.skillGroup ? ` at rating ${option.skillGroup.rating}` : ''}`)}>
           <div className="grid gap-2 sm:grid-cols-3">
             {magicData.aspectedGroups.map((id) => {
               const group = byId(skillGroups, id)!;
@@ -68,24 +69,24 @@ export function MagicStep() {
       )}
 
       {(isCaster(character) || isAdept(character)) && (
-        <Panel title="Tradição e mentor">
+        <Panel title={L('Tradição e mentor', 'Tradition and mentor')}>
           <div className="grid gap-3 sm:grid-cols-2">
             {isCaster(character) && (
-              <Field label="Tradição" term="magic:tradition">
-                <Select label="Tradição" value={character.awakening.tradition} options={magicData.traditions.map((t) => ({ value: t.id, label: t.name }))} onChange={(value) => edit((c) => void (c.awakening.tradition = value))} />
+              <Field label={L('Tradição', 'Tradition')} term="magic:tradition">
+                <Select label={L('Tradição', 'Tradition')} value={character.awakening.tradition} options={magicData.traditions.map((t) => ({ value: t.id, label: t.name }))} onChange={(value) => edit((c) => void (c.awakening.tradition = value))} />
               </Field>
             )}
-            <Field label="Espírito mentor" term="magic:mentor">
-              <Select label="Espírito mentor" value={character.awakening.mentorSpirit} options={magicData.mentorSpirits.map((m) => ({ value: m.id, label: m.name }))} onChange={(value) => edit((c) => void (c.awakening.mentorSpirit = value))} />
+            <Field label={L('Espírito mentor', 'Mentor spirit')} term="magic:mentor">
+              <Select label={L('Espírito mentor', 'Mentor spirit')} value={character.awakening.mentorSpirit} options={magicData.mentorSpirits.map((m) => ({ value: m.id, label: m.name }))} onChange={(value) => edit((c) => void (c.awakening.mentorSpirit = value))} />
             </Field>
           </div>
-          <p className="mt-2 text-sm text-mute">O mentor só vale com a qualidade Espírito Mentor (Etapa 4).</p>
+          <p className="mt-2 text-sm text-mute">{L('O mentor só vale com a qualidade Espírito Mentor (Etapa 4).', 'The mentor only applies with the Mentor Spirit quality (Step 4).')}</p>
         </Panel>
       )}
 
       {isCaster(character) && (
-        <Panel title="Feitiços" term="magic:spells" aside={<span className="font-mono text-sm text-mute">{character.spells.length} escolhidos · {derived.freeSpells} grátis · máx. {derived.magicNatural * 2}</span>}>
-          <input className="input mb-3" placeholder="Buscar feitiço" aria-label="Buscar feitiço" value={spellFilter} onChange={(event) => setSpellFilter(event.target.value)} />
+        <Panel title={L('Feitiços', 'Spells')} term="magic:spells" aside={<span className="font-mono text-sm text-mute">{L(`${character.spells.length} escolhidos · ${derived.freeSpells} grátis · máx. ${derived.magicNatural * 2}`, `${character.spells.length} chosen · ${derived.freeSpells} free · max. ${derived.magicNatural * 2}`)}</span>}>
+          <input className="input mb-3" placeholder={L('Buscar feitiço', 'Search spell')} aria-label={L('Buscar feitiço', 'Search spell')} value={spellFilter} onChange={(event) => setSpellFilter(event.target.value)} />
           <div className="max-h-96 space-y-3 overflow-y-auto pr-1">
             {Object.entries(SPELL_CATEGORY_NAMES).map(([category, name]) => {
               const list = spells.filter((spell) => spell.category === category && spell.name.toLowerCase().includes(spellFilter.toLowerCase()));
@@ -116,14 +117,14 @@ export function MagicStep() {
       )}
 
       {isCaster(character) && (
-        <Panel title="Rituais e preparativos" term="magic:formulae" aside={<button type="button" className="btn" onClick={() => edit((c) => void c.formulae.push({ id: newId(), kind: 'ritual', name: '' }))}>+ Adicionar</button>}>
-          {!character.formulae.length && <Empty>Cada fórmula custa 5 de Carma.</Empty>}
+        <Panel title={L('Rituais e preparativos', 'Rituals and preparations')} term="magic:formulae" aside={<button type="button" className="btn" onClick={() => edit((c) => void c.formulae.push({ id: newId(), kind: 'ritual', name: '' }))}>+ {L('Adicionar', 'Add')}</button>}>
+          {!character.formulae.length && <Empty>{L('Cada fórmula custa 5 de Carma.', 'Each formula costs 5 Karma.')}</Empty>}
           <ul className="space-y-2">
             {character.formulae.map((formula, index) => (
               <li key={formula.id} className="grid grid-cols-[1fr_11rem_auto] items-end gap-2">
-                <TextField label="Nome" value={formula.name} onChange={(value) => edit((c) => void (c.formulae[index].name = value))} />
-                <Select label="Tipo" value={formula.kind} options={[{ value: 'ritual', label: 'Ritual' }, { value: 'preparation', label: 'Preparativo' }]} onChange={(value) => edit((c) => void (c.formulae[index].kind = value as 'ritual' | 'preparation'))} />
-                <button type="button" className="btn btn-danger" aria-label="Remover fórmula" onClick={() => edit((c) => void c.formulae.splice(index, 1))}>✕</button>
+                <TextField label={L('Nome', 'Name')} value={formula.name} onChange={(value) => edit((c) => void (c.formulae[index].name = value))} />
+                <Select label={L('Tipo', 'Type')} value={formula.kind} options={[{ value: 'ritual', label: 'Ritual' }, { value: 'preparation', label: L('Preparativo', 'Preparation') }]} onChange={(value) => edit((c) => void (c.formulae[index].kind = value as 'ritual' | 'preparation'))} />
+                <button type="button" className="btn btn-danger" aria-label={L('Remover fórmula', 'Remove formula')} onClick={() => edit((c) => void c.formulae.splice(index, 1))}>✕</button>
               </li>
             ))}
           </ul>
@@ -131,7 +132,7 @@ export function MagicStep() {
       )}
 
       {isTechnomancer(character) && (
-        <Panel title="Formas complexas" term="magic:complexForms" aside={<span className="font-mono text-sm text-mute">{character.complexForms.length} escolhidas · {derived.freeComplexForms} grátis · máx. {derived.natural.logic}</span>}>
+        <Panel title={L('Formas complexas', 'Complex forms')} term="magic:complexForms" aside={<span className="font-mono text-sm text-mute">{L(`${character.complexForms.length} escolhidas · ${derived.freeComplexForms} grátis · máx. ${derived.natural.logic}`, `${character.complexForms.length} chosen · ${derived.freeComplexForms} free · max. ${derived.natural.logic}`)}</span>}>
           <ul className="grid gap-1 md:grid-cols-2">
             {complexForms.map((form) => {
               const selected = character.complexForms.includes(form.id);
@@ -140,7 +141,7 @@ export function MagicStep() {
                   <button type="button" aria-pressed={selected} className={`flex w-full cursor-pointer items-center justify-between gap-2 border px-2 py-1 text-left ${selected ? 'border-accent bg-accent/10' : 'border-line hover:border-mute'}`} onClick={() => edit((c) => void (c.complexForms = toggle(c.complexForms, form.id)))}>
                     <span>{form.name}</span>
                     <span className="font-mono text-xs whitespace-nowrap text-mute">
-                      {form.target} · {form.duration} · VE {form.fade}
+                      {form.target} · {form.duration} · {L('VE', 'FV')} {form.fade}
                     </span>
                   </button>
                 </li>
@@ -151,11 +152,11 @@ export function MagicStep() {
       )}
 
       {isAdept(character) && (
-        <Panel title="Poderes de adepto" term="magic:powers" aside={<div className="w-48"><Meter label="Pontos de Poder" term="magic:powerPoints" spent={derived.points.powerPoints.spent} pool={derived.points.powerPoints.pool} /></div>}>
+        <Panel title={L('Poderes de adepto', 'Adept powers')} term="magic:powers" aside={<div className="w-48"><Meter label={L('Pontos de Poder', 'Power Points')} term="magic:powerPoints" spent={derived.points.powerPoints.spent} pool={derived.points.powerPoints.pool} /></div>}>
           {character.awakening.type === 'mysticAdept' && (
             <div className="mb-3 flex items-center gap-3">
-              <span className="label">Comprados com Carma (5 cada)</span>
-              <Stepper label="Pontos de Poder comprados" value={character.awakening.powerPointsBought} max={derived.magicNatural} onChange={(value) => edit((c) => void (c.awakening.powerPointsBought = value))} />
+              <span className="label">{L('Comprados com Carma (5 cada)', 'Bought with Karma (5 each)')}</span>
+              <Stepper label={L('Pontos de Poder comprados', 'Purchased Power Points')} value={character.awakening.powerPointsBought} max={derived.magicNatural} onChange={(value) => edit((c) => void (c.awakening.powerPointsBought = value))} />
             </div>
           )}
           <ul className="grid gap-1 md:grid-cols-2">
@@ -176,17 +177,17 @@ export function MagicStep() {
                   </div>
                   {entry && rated && (
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="label">Nível</span>
-                      <Stepper label={`Nível de ${power.name}`} value={entry.rating} min={1} max={power.maxRating ?? 12} onChange={(value) => edit((c) => void (c.adeptPowers[index].rating = value))} />
+                      <span className="label">{L('Nível', 'Rating')}</span>
+                      <Stepper label={L(`Nível de ${power.name}`, `${power.name} rating`)} value={entry.rating} min={1} max={power.maxRating ?? 12} onChange={(value) => edit((c) => void (c.adeptPowers[index].rating = value))} />
                     </div>
                   )}
                   {entry && power.choice && (
                     <div className="mt-1">
                       {power.choice === 'skill' ? (
-                        <input className="input" placeholder="Perícia" aria-label={`Perícia de ${power.name}`} value={entry.choice} onChange={(event) => edit((c) => void (c.adeptPowers[index].choice = event.target.value))} />
+                        <input className="input" placeholder={L('Perícia', 'Skill')} aria-label={L(`Perícia de ${power.name}`, `${power.name} skill`)} value={entry.choice} onChange={(event) => edit((c) => void (c.adeptPowers[index].choice = event.target.value))} />
                       ) : (
                         <Select
-                          label={`Escolha de ${power.name}`}
+                          label={L(`Escolha de ${power.name}`, `${power.name} choice`)}
                           value={entry.choice}
                           options={
                             power.choice === 'limit'

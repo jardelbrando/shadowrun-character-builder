@@ -1,0 +1,12 @@
+{
+  "ares": {"name":"Ares Macrotechnology","focus":"Weapons, law enforcement and aerospace","line":"The runner's classic pistol comes from here. Every purchase is on record.","tag":"ARES ARMS BOTH SIDES"},
+  "aztechnology": {"name":"Aztechnology","focus":"Consumer goods, chemicals and magical supplies","line":"If you consumed anything today, the Big A already profited from it.","tag":"DON'T DRINK THE WATER"},
+  "evo": {"name":"Evo Corporation","slogan":"EVOlve","focus":"Transhumanism and goods for metahumans","line":"Biological cyberware and products made for those who aren't human.","tag":"METAS ARE NOT PRODUCT"},
+  "horizon": {"name":"Horizon Group","slogan":"We Know What You Think","focus":"Media, advertising and public opinion","line":"Your reputation is a product too. Someone is selling yours.","tag":"THINK THAT, HORIZON"},
+  "mitsuhama": {"name":"Mitsuhama Computer Technologies","slogan":"The Future is Mitsuhama","focus":"Robotics, heavy industry and magical goods","line":"Pays very well for success. When you fail, it disapproves.","tag":"YAKUZA INC."},
+  "neonet": {"name":"NeoNET","slogan":"Tomorrow Runs on NeoNET","focus":"Matrix, cyberware and software","line":"The wireless Matrix belongs to them. The Resonance in you they still don't understand.","tag":"THE MATRIX IS OURS"},
+  "renraku": {"name":"Renraku Computer Systems","slogan":"Today's Solutions to Today's Problems","focus":"The largest data store in the world","line":"Everything you've learned fits in a file. It already exists.","tag":"DELETE YOUR FILE"},
+  "saeder-krupp": {"name":"Saeder-Krupp Heavy Industries","slogan":"One Step Ahead","focus":"Industry, chemicals, finance and aerospace","line":"The largest corporation in the world belongs to a great dragon.","tag":"NEVER DEAL WITH A DRAGON"},
+  "shiawase": {"name":"Shiawase Corporation","slogan":"Progressing Life","focus":"Nuclear power, industry and biotech","line":"The oldest of the megas treats employees like family. Runners aren't kin.","tag":"LIFETIME CONTRACT = PRISON"},
+  "wuxing": {"name":"Wuxing Incorporated","slogan":"We're Behind Everything You Do","focus":"Finance, shipping and magical services","line":"The stealthiest of the Big Ten has already noticed your gift.","tag":"MANA HAS NO OWNER"}
+}

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { motion } from 'motion/react';
 import type { Megacorp } from '../engine/megacorp';
+import { L } from '../i18n/lang';
 
 function Emblem({ corp }: { corp: Megacorp }) {
   return (
@@ -37,7 +38,7 @@ export function CorpBanner({ corp, label }: { corp: Megacorp; label: string }) {
         {corp.slogan && <p className="corp-slogan">“{corp.slogan}”</p>}
         <p className="text-sm">{corp.line}</p>
       </div>
-      <p className="corp-tag" aria-label={`Pichação: ${corp.tag}`}>{corp.tag}</p>
+      <p className="corp-tag" aria-label={`${L('Pichação', 'Graffiti')}: ${corp.tag}`}>{corp.tag}</p>
     </motion.aside>
   );
 }

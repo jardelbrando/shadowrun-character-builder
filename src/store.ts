@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { derive } from './engine/derive';
 import { validate } from './engine/validate';
+import { useLang } from './i18n/lang';
 import { characterSchema, newCharacter, type Character } from './schema/character';
 
 interface CharacterStore {
@@ -40,7 +41,9 @@ export const useCharacterStore = create<CharacterStore>()(
 export function useCharacter() {
   const character = useCharacterStore((state) => state.character);
   const edit = useCharacterStore((state) => state.edit);
-  const derived = useMemo(() => derive(character), [character]);
+  // As mensagens e rótulos calculados seguem o idioma atual.
+  const lang = useLang();
+  const derived = useMemo(() => derive(character), [character, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const issues = useMemo(() => validate(character, derived), [character, derived]);
   return { character, edit, derived, issues };
 }

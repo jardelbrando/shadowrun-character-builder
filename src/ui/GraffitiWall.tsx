@@ -1,12 +1,13 @@
 import { createPortal } from 'react-dom';
+import { L } from '../i18n/lang';
 
-const TAGS = [
+const tags = () => [
   { text: 'CORPS LIE', font: 'font-spray', style: 'top-[7%] left-[1%] text-[7vw] -rotate-6' },
-  { text: 'Johnson mente', font: 'font-tag', style: 'top-[36%] -left-[1%] text-[4.5vw] rotate-3' },
-  { text: 'SEM SIN', font: 'font-spray', style: 'bottom-[9%] left-[3%] text-[6vw] rotate-[-4deg]' },
-  { text: 'vigie a retaguarda', font: 'font-tag', style: 'top-[18%] right-[1%] text-[3.6vw] rotate-6' },
+  { text: L('Johnson mente', 'Johnson lies'), font: 'font-tag', style: 'top-[36%] -left-[1%] text-[4.5vw] rotate-3' },
+  { text: L('SEM SIN', 'NO SIN'), font: 'font-spray', style: 'bottom-[9%] left-[3%] text-[6vw] rotate-[-4deg]' },
+  { text: L('vigie a retaguarda', 'watch your back'), font: 'font-tag', style: 'top-[18%] right-[1%] text-[3.6vw] rotate-6' },
   { text: 'NO DRAGONS', font: 'font-spray', style: 'top-[58%] right-[0%] text-[5.5vw] -rotate-3' },
-  { text: 'Seattle queima', font: 'font-tag', style: 'bottom-[4%] right-[4%] text-[4.2vw] -rotate-2' },
+  { text: L('Seattle queima', 'Seattle burns'), font: 'font-tag', style: 'bottom-[4%] right-[4%] text-[4.2vw] -rotate-2' },
 ];
 
 const DRIPS = [
@@ -33,7 +34,7 @@ export function GraffitiWall() {
     <div className="wall no-print" aria-hidden="true">
       <div className="wall-spray left-[-6%] top-[2%] h-[46vh] w-[46vh]" />
       <div className="wall-spray right-[-8%] top-[46%] h-[60vh] w-[60vh]" />
-      {TAGS.map((tag) => (
+      {tags().map((tag) => (
         <span key={tag.text} className={`wall-tag ${tag.font} ${tag.style}`}>{tag.text}</span>
       ))}
       {DRIPS.map((drip) => (

@@ -3,6 +3,7 @@ import { Term } from '../ui/Term';
 import { toggleFreeSkill } from '../engine/actions';
 import { useCharacter } from '../store';
 import { Panel } from '../ui/primitives';
+import { L } from '../i18n/lang';
 
 /** Usado nas Etapas 3 e 5, para a escolha estar onde o jogador procurar por ela. */
 export function FreeSkillPicker() {
@@ -20,14 +21,17 @@ export function FreeSkillPicker() {
 
   return (
     <Panel
-      title="Perícias gratuitas"
+      title={L('Perícias gratuitas', 'Free skills')}
       term="concept:freeSkills"
-      aside={<span className={`font-mono text-sm ${pending > 0 ? 'text-amber' : 'text-acid'}`}>{chosen.length} de {grant.count} escolhidas · nível {grant.rating}</span>}
+      aside={<span className={`font-mono text-sm ${pending > 0 ? 'text-amber' : 'text-acid'}`}>{L(`${chosen.length} de ${grant.count} escolhidas · nível ${grant.rating}`, `${chosen.length} of ${grant.count} chosen · rating ${grant.rating}`)}</span>}
     >
       <p className="mb-3 text-sm text-mute">
         {pending > 0
-          ? `Clique para escolher ${pending === 1 ? 'mais 1 perícia' : `${pending} perícias`} de graça em nível ${grant.rating}. Pontos já gastos nela voltam para a sua reserva.`
-          : 'Clique em uma perícia escolhida para trocá-la.'}
+          ? L(
+              `Clique para escolher ${pending === 1 ? 'mais 1 perícia' : `${pending} perícias`} de graça em nível ${grant.rating}. Pontos já gastos nela voltam para a sua reserva.`,
+              `Click to choose ${pending === 1 ? '1 more skill' : `${pending} skills`} for free at rating ${grant.rating}. Points already spent on it go back to your pool.`,
+            )
+          : L('Clique em uma perícia escolhida para trocá-la.', 'Click a chosen skill to swap it.')}
       </p>
       <div className="flex flex-wrap gap-2">
         {choices.map((skill) => {

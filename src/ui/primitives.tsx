@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { Select as RadixSelect } from 'radix-ui';
 import type { Issue } from '../engine/validate';
+import { L, locale } from '../i18n/lang';
 import { Term } from './Term';
 
 export function Panel({ title, term, aside, children, className = '' }: { title?: string; term?: string; aside?: ReactNode; children: ReactNode; className?: string }) {
@@ -58,13 +59,13 @@ export function NumberField({ label, term, value, onChange, min = 0, step = 1, c
 export function Stepper({ value, onChange, min = 0, max = 99, label }: { value: number; onChange: (value: number) => void; min?: number; max?: number; label: string }) {
   return (
     <div className="flex items-center" role="group" aria-label={label}>
-      <button type="button" className="btn px-2! py-0.5!" disabled={value <= min} aria-label={`Diminuir ${label}`} onClick={() => onChange(value - 1)}>
+      <button type="button" className="btn px-2! py-0.5!" disabled={value <= min} aria-label={`${L('Diminuir', 'Decrease')} ${label}`} onClick={() => onChange(value - 1)}>
         –
       </button>
       <motion.span key={value} initial={{ scale: 1.35, color: '#ff3131' }} animate={{ scale: 1, color: '#e6e6f2' }} className="w-8 text-center font-mono">
         {value}
       </motion.span>
-      <button type="button" className="btn px-2! py-0.5!" disabled={value >= max} aria-label={`Aumentar ${label}`} onClick={() => onChange(value + 1)}>
+      <button type="button" className="btn px-2! py-0.5!" disabled={value >= max} aria-label={`${L('Aumentar', 'Increase')} ${label}`} onClick={() => onChange(value + 1)}>
         +
       </button>
     </div>
@@ -88,11 +89,11 @@ export function Choice({ selected, disabled, onClick, children, className = '' }
   );
 }
 
-export function Select({ value, onChange, options, placeholder = 'Selecionar', label }: { value: string; onChange: (value: string) => void; options: { value: string; label: string }[]; placeholder?: string; label: string }) {
+export function Select({ value, onChange, options, placeholder, label }: { value: string; onChange: (value: string) => void; options: { value: string; label: string }[]; placeholder?: string; label: string }) {
   return (
     <RadixSelect.Root value={value || undefined} onValueChange={onChange}>
       <RadixSelect.Trigger className="input flex items-center justify-between gap-2 text-left" aria-label={label}>
-        <RadixSelect.Value placeholder={placeholder} />
+        <RadixSelect.Value placeholder={placeholder ?? L('Selecionar', 'Select')} />
         <RadixSelect.Icon className="text-accent">▾</RadixSelect.Icon>
       </RadixSelect.Trigger>
       <RadixSelect.Portal>
@@ -140,7 +141,7 @@ export function Meter({ label, term, spent, pool }: { label: string; term?: stri
 }
 
 export function IssueList({ issues }: { issues: Issue[] }) {
-  if (!issues.length) return <p className="font-mono text-sm text-acid">✓ Sem pendências nesta etapa.</p>;
+  if (!issues.length) return <p className="font-mono text-sm text-acid">✓ {L('Sem pendências nesta etapa.', 'Nothing pending in this step.')}</p>;
   return (
     <ul className="space-y-1 text-[0.95rem]">
       {issues.map((issue, index) => (
@@ -153,7 +154,7 @@ export function IssueList({ issues }: { issues: Issue[] }) {
 }
 
 export function formatNuyen(value: number) {
-  return `${Math.round(value).toLocaleString('pt-BR')}¥`;
+  return `${Math.round(value).toLocaleString(locale())}¥`;
 }
 
 export function Empty({ children }: { children: ReactNode }) {

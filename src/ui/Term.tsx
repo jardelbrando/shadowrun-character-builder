@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { HoverCard } from 'radix-ui';
 import { ATTRIBUTE_NAMES, byId, glossary, skillGroups, skills } from '../data';
+import { L } from '../i18n/lang';
 
 function TermContent({ id }: { id: string }) {
   const entry = glossary[id];
@@ -20,13 +21,13 @@ function TermContent({ id }: { id: string }) {
       )}
       {skill && (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 border-t border-line pt-2 text-sm">
-          <dt className="text-mute">Atributo</dt>
+          <dt className="text-mute">{L('Atributo', 'Attribute')}</dt>
           <dd>{ATTRIBUTE_NAMES[skill.attribute]}</dd>
-          {group && <dt className="text-mute">Grupo</dt>}
+          {group && <dt className="text-mute">{L('Grupo', 'Group')}</dt>}
           {group && <dd>{group.name}</dd>}
-          <dt className="text-mute">Teste-padrão</dt>
-          <dd>{entry.default ? 'Permitido' : 'Não permitido'}</dd>
-          {entry.specs && <dt className="text-mute">Especializações</dt>}
+          <dt className="text-mute">{L('Teste-padrão', 'Defaulting')}</dt>
+          <dd>{entry.default ? L('Permitido', 'Allowed') : L('Não permitido', 'Not allowed')}</dd>
+          {entry.specs && <dt className="text-mute">{L('Especializações', 'Specializations')}</dt>}
           {entry.specs && <dd>{entry.specs}</dd>}
         </dl>
       )}
