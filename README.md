@@ -1,5 +1,7 @@
 # Shadowrun 5 · Criador de Ficha
 
+**Português** · [English](README.en.md)
+
 Criador de personagem para Shadowrun 5ª Edição, sem backend, em português do Brasil e em inglês. O personagem é um JSON que pode ser exportado e importado, e o rascunho fica salvo no navegador.
 
 Site publicado: https://jardelbrando.github.io/shadowrun-character-builder/
